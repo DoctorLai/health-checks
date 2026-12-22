@@ -1,7 +1,7 @@
 {
   "name": "health-checks",
   "version": "2026.11.12",
-  "description": "Lightweight HTTP health checks with queued email or console alerts.",
+  "description": "Lightweight HTTP health checks with queued email, webhook, or console alerts.",
   "private": true,
   "license": "MIT",
   "type": "commonjs",
@@ -15,6 +15,7 @@
     "format:check": "prettier --check . config.json.sample",
     "lint": "eslint .",
     "build": "node --check health-check.js && node --check scripts/build.cjs && node --check scripts/update-language-badge.cjs && node scripts/build.cjs",
+    "build:site": "node scripts/build-site.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>health-checks tutorial: monitor websites with Node.js</title>
+    <meta
+      name="description"
+      content="Monitor websites and APIs with a small Node.js program. Check status codes and page text, and get alerts by email or in Slack, Discord, or Google Chat."
+    />
+    <meta
+      name="keywords"
+      content="website monitoring, uptime monitoring, API monitoring, HTTP health check, Node.js, self-hosted, webhook alerts, Slack, Discord, Google Chat, email alerts, PM2"
+    />
+    <link rel="canonical" href="https://doctorlai.github.io/health-checks/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="health-checks tutorial: monitor websites with Node.js" />
+    <meta
+      property="og:description"
+      content="Monitor websites and APIs with a small Node.js program. Check status codes and page text, and get alerts by email or in Slack, Discord, or Google Chat."
+    />
+    <meta property="og:url" content="https://doctorlai.github.io/health-checks/" />
+    <meta name="twitter:card" content="summary" />
+    <script async src="https://doctorlai.github.io/ga.js"></script>
+    <!-- ADSENSE -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --surface: #f6f8fa;
+        --border: #d0d7de;
+        --link: #0645ad;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --surface: #252932;
+          --border: #4b515d;
+          --link: #ffde59;
+        }
+      }
+
+      body {
+        font:
+          1rem / 1.65 system-ui,
+          sans-serif;
+        max-width: 48rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+
+      h1,
+      h2 {
+        line-height: 1.2;
+      }
+
+      a,
+      a:visited {
+        color: var(--link);
+      }
+
+      pre {
+        background: var(--surface);
+        border-radius: 0.35rem;
+        font-size: 0.875rem;
+        overflow-x: auto;
+        padding: 0.75rem 1rem;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--border);
+        padding: 0.4rem 0.75rem 0.4rem 0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        margin-top: 2rem;
+        padding-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>health-checks tutorial</h1>
+      <p>
+        health-checks is a Node.js program that checks your websites and APIs on a schedule and
+        alerts you when one fails. You run it on your own computer or server. It needs no browser,
+        database, or hosted service.
+      </p>
+      <p>
+        In this tutorial you check one website, send an alert to a chat channel or by email, and
+        then keep the checks running in the background.
+      </p>
+      <p>
+        <a href="https://github.com/doctorlai/health-checks">Source code</a>
+        ·
+        <a href="https://github.com/doctorlai/health-checks#configuration">Configuration</a>
+        ·
+        <a href="https://github.com/doctorlai/health-checks/blob/main/SUPPORT.md#common-checks"
+          >Troubleshooting</a
+        >
+      </p>
+    </header>
+    <main>
+      <h2>1. Install the program</h2>
+      <p>
+        You need Git and Node.js 22.13 or newer. Download the code and install its dependencies:
+      </p>
+      <pre tabindex="0"><code>git clone https://github.com/doctorlai/health-checks.git
+cd health-checks
+npm ci --omit=dev</code></pre>
+
+      <h2>2. Describe the check</h2>
+      <p>In the same folder, create a file named <code>config.json</code>:</p>
+      <pre tabindex="0"><code>{
+  "urls": [
+    {
+      "name": "Example Website",
+      "url": "https://example.com",
+      "interval": 60,
+      "expectedStatusCode": 200,
+      "expectedContent": "Example Domain"
+    }
+  ],
+  "email": {
+    "enabled": false,
+    "interval": 3
+  }
+}</code></pre>
+      <p>
+        Each item in <code>urls</code> is a target, a website or API to check. This one is requested
+        every 60 seconds. It passes if the status code is 200 and the response contains
+        <code>Example Domain</code>, with the same capital letters. To check only the status code,
+        leave out <code>expectedContent</code>.
+      </p>
+      <p>
+        Email is off for now, but its <code>interval</code> is still required. Alerts wait in a
+        queue, and the program sends one every <code>interval</code> seconds, by email or not.
+      </p>
+
+      <h2>3. Run the check once</h2>
+      <pre><code>npm run config:check
+npm start -- --once</code></pre>
+      <p>
+        The first command prints <code>Configuration is valid.</code> without contacting the
+        website. The second requests the website and exits:
+      </p>
+      <pre tabindex="0"><code>[INFO] 2026-12-22T16:22:23.747Z: Checking https://example.com ...
+[INFO] https://example.com - OK!</code></pre>
+      <p>
+        To see a failure, change <code>Example Domain</code> to <code>Something else</code> in
+        <code>config.json</code> and run the second command again:
+      </p>
+      <pre tabindex="0"><code>[INFO] 2026-12-22T16:22:24.133Z: Checking https://example.com ...
+[ERROR] Example Website returned unexpected content (expected text not found).
+[INFO] Notification of Failure Handled: subject=Health check failed for Example Website, text=Example Website returned unexpected content (expected text not found).</code></pre>
+      <p>
+        The last line is the alert, which goes to the console until you set up chat or email. Leave
+        the wrong text in place to test the alert in the next step.
+      </p>
+
+      <h2>4. Get alerts in chat or by email</h2>
+      <p>
+        For chat, create an incoming webhook, a URL that posts messages to a channel, in
+        <a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/"
+          >Slack</a
+        >,
+        <a href="https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks"
+          >Discord</a
+        >,
+        <a href="https://developers.google.com/workspace/chat/quickstart/webhooks">Google Chat</a>,
+        or Mattermost. In <code>config.json</code>, replace the <code>email</code> block with these
+        two blocks and use your own URL:
+      </p>
+      <pre tabindex="0"><code>"email": {
+  "enabled": false,
+  "interval": 3
+},
+"webhook": {
+  "url": "https://hooks.slack.com/services/T000/B000/XXXXXXXX"
+}</code></pre>
+      <p>
+        For email, use this <code>email</code> block instead. You can also keep
+        <code>webhook</code> and use both.
+      </p>
+      <pre tabindex="0"><code>"email": {
+  "enabled": true,
+  "interval": 3,
+  "service": "Gmail",
+  "auth": {
+    "user": "you@gmail.com",
+    "pass": "your-app-password"
+  },
+  "destination": "you@example.com"
+}</code></pre>
+      <p>
+        Gmail needs an
+        <a href="https://support.google.com/accounts/answer/185833">app password</a>, not your usual
+        password. For another provider, set <code>service</code> to its name in
+        <a href="https://nodemailer.com/smtp/well-known-services">Nodemailer's list</a>.
+      </p>
+      <p>
+        Run <code>npm start -- --once</code> again, and the alert arrives in your channel or inbox.
+      </p>
+      <p>
+        Keep <code>config.json</code> private, because anyone who has the webhook URL or password
+        can use it. Git ignores the file. On Linux or macOS, run
+        <code>chmod 600 config.json</code> to stop other users of the computer from reading it.
+      </p>
+
+      <h2>5. Keep checking</h2>
+      <p>Change the text back to <code>Example Domain</code>, then start the monitor:</p>
+      <pre><code>npm start -- --immediate</code></pre>
+      <p>
+        It checks every target now, and then again after each <code>interval</code>, until you press
+        Ctrl+C. Without <code>--immediate</code>, the first check comes after one interval.
+      </p>
+      <p>
+        While a target is down, every failed check sends an alert, which is one a minute here. To
+        change that, or to check more than the status and text, add any of these settings to the
+        target and restart the monitor:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Setting</th>
+            <th scope="col">Effect</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>"ignore_period": 1800</code></td>
+            <td>Waits 30 minutes before sending another failure alert for the target</td>
+          </tr>
+          <tr>
+            <td><code>"notifyRecovery": true</code></td>
+            <td>Sends an alert when the target passes again</td>
+          </tr>
+          <tr>
+            <td><code>"maxResponseTime": 2000</code></td>
+            <td>Fails a response that takes longer than 2 seconds</td>
+          </tr>
+          <tr>
+            <td><code>"timeout": 5000</code></td>
+            <td>Stops waiting for a response after 5 seconds instead of 10</td>
+          </tr>
+          <tr>
+            <td><code>"headers": { "Authorization": "Bearer your-token" }</code></td>
+            <td>Sends request headers, for example to check a private API</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The
+        <a href="https://github.com/doctorlai/health-checks#configuration"
+          >configuration reference</a
+        >
+        lists every setting.
+      </p>
+
+      <h2>6. Run it in the background</h2>
+      <p>
+        <a href="https://pm2.keymetrics.io/">PM2</a> keeps the monitor running after you close the
+        terminal and restarts it if it crashes. Press Ctrl+C to stop the monitor, then run:
+      </p>
+      <pre tabindex="0"><code>npm install --global pm2
+bash start-via-pm2.sh
+pm2 logs health-check</code></pre>
+      <p>
+        The last command shows the log. Press Ctrl+C to leave it; the monitor keeps running. After
+        you edit <code>config.json</code>, run <code>bash start-via-pm2.sh</code> again. To start
+        the monitor whenever the computer starts, run <code>pm2 startup</code>, run the command that
+        it prints, and then run <code>pm2 save</code>.
+      </p>
+      <p>
+        You can also run <code>npm start -- --once</code> from cron or a CI job. It exits with code
+        1 if a check fails. Each run starts afresh, so <code>ignore_period</code> and
+        <code>notifyRecovery</code> have no effect.
+      </p>
+      <p>
+        Run the monitor on a different computer from the websites that it checks. If they share one
+        and it goes down, nothing is left to send the alert.
+      </p>
+    </main>
+    <footer>
+      <p>
+        This page uses Google Analytics and may show Google AdSense ads. Both use cookies. The
+        program itself has neither.
+        <a href="https://github.com/doctorlai/health-checks/blob/main/PRIVACY.md#tutorial-site"
+          >Privacy policy</a
+        >
+        ·
+        <a href="https://adssettings.google.com/">Opt out of personalized ads</a>
+      </p>
+      <p>
+        <a href="https://github.com/doctorlai/health-checks/blob/main/SUPPORT.md">Get help</a>
+      </p>
+    </footer>
+  </body>
+</html>

@@ -22,6 +22,10 @@ Changes are recorded by date. This application is not published to npm.
 - GitHub issue templates for bug reports and feature requests.
 - CI smoke tests for the extracted runtime ZIP and downloadable ZIP artifacts retained for
   14 days, without uploading coverage reports.
+- A [tutorial site](https://doctorlai.github.io/health-checks/) that CI deploys to GitHub Pages,
+  with SEO metadata, a sitemap, Google Analytics, and Google AdSense. `docs/site.json` turns the
+  ads on or off and sets the client ID. The privacy policy covers the site's cookies and how to
+  opt out. The monitor itself still sends no telemetry.
 
 ### Changed
 
@@ -29,6 +33,7 @@ Changes are recorded by date. This application is not published to npm.
 - Ignore alternate local configuration files in Git and Prettier to protect private settings.
 - `start-via-pm2.sh` works from any directory, names the process `health-check`, and no longer
   prints an error when no previous process exists.
+- Replaced the README's broken DeepWiki badge with a text link.
 
 ### Fixed
 

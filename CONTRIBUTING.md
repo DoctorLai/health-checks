@@ -16,7 +16,7 @@ npm run check
 ```
 
 Create a branch from `main`. Keep each pull request focused on one change and update the
-README, sample configuration, and changelog when behavior changes.
+README, tutorial (`docs/index.html`), sample configuration, and changelog when behavior changes.
 
 ## Checks and tests
 
@@ -35,8 +35,8 @@ The CI matrix covers Node.js 22, 24, and 26. `npm run ci` is an alias for the co
 it does not install dependencies. CI enforces coverage but does not upload reports or post
 coverage comments.
 The Node.js 24 job additionally extracts the runtime ZIP, installs production dependencies,
-validates its sample configuration without network requests, and uploads only the ZIP for
-14 days.
+validates its sample configuration without network requests, and uploads the ZIP for 14 days.
+It also builds the tutorial site, which CI deploys to GitHub Pages from `main`.
 
 `npm run build` creates a runtime ZIP in `dist/`. Keep its allowlist in `scripts/build.cjs`
 up to date when adding runtime files. Never package real configuration, credentials, or
