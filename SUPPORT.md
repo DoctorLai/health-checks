@@ -35,7 +35,7 @@ Do not upload `config.json` or screenshots containing credentials.
 - **Repeated failures but no new alert:** `ignore_period` suppresses repeated notifications.
   Failures remain in the error log unless the log level is `silent`.
 - **No recovery alert:** set `notifyRecovery` to `true` on the target and use continuous
-  monitoring. The target must fail, then pass both checks. Separate `--once` runs do not
+  monitoring. The target must fail, then pass all of its checks. Separate `--once` runs do not
   share failure state. Alerts still wait for the notification delivery interval.
 - **No ZIP build:** install development dependencies with `npm ci` in a full source checkout,
   then run `npm run build`. The Node CLI ZIP is created in `dist/`; it is not a Chrome

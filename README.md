@@ -23,7 +23,6 @@
 [![Top language](https://img.shields.io/github/languages/top/doctorlai/health-checks)](https://github.com/doctorlai/health-checks)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/doctorlai/health-checks)](https://github.com/doctorlai/health-checks/graphs/commit-activity)
 [![Watchers](https://img.shields.io/github/watchers/doctorlai/health-checks)](https://github.com/doctorlai/health-checks/watchers)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/doctorlai/health-checks)
 
 A lightweight Node.js process that polls HTTP(S) endpoints and sends alerts by email, chat
 webhook (Slack, Discord, Mattermost, Google Chat, or any JSON endpoint), or console.
@@ -38,9 +37,11 @@ required.
 - Control notification frequency with per-target cooldowns and opt-in recovery alerts.
 - Run continuously, start checking immediately, or check once for cron and CI.
 
+[Tutorial](https://doctorlai.github.io/health-checks/) |
 [Quick start](#quick-start) | [Configuration](#configuration) |
 [Webhooks](#webhook-alerts) | [CLI options](#command-line-options) |
-[Build](#build-a-runtime-zip) | [Development](#development)
+[Build](#build-a-runtime-zip) | [Development](#development) |
+[Ask DeepWiki](https://deepwiki.com/doctorlai/health-checks)
 
 ## Quick start
 
@@ -301,6 +302,7 @@ Use a full source checkout and install development dependencies with `npm ci`.
 | `npm run format:check` | Check formatting without modifying files.                                                    |
 | `npm run lint`         | Run ESLint.                                                                                  |
 | `npm run build`        | Validate scripts and sample configuration, then create the versioned runtime ZIP in `dist/`. |
+| `npm run build:site`   | Build the tutorial site from `docs/` in `dist/site/`.                                        |
 | `npm test`             | Run the test suite once.                                                                     |
 | `npm run test:watch`   | Run tests in watch mode.                                                                     |
 | `npm run coverage`     | Test with enforced minimum 80% lines, statements, functions, and branches per source file.   |
@@ -316,17 +318,20 @@ endpoints or send real email. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **CI** runs all checks on pushes to `main` and on pull requests.
   Coverage minimums are enforced on every supported Node.js version. Coverage reports stay
   on the runner; they are not uploaded or posted as PR comments. The Node.js 24 job also
-  smoke-tests and uploads the runtime ZIP for download.
+  smoke-tests and uploads the runtime ZIP for download. On `main`, CI then deploys the
+  [tutorial](https://doctorlai.github.io/health-checks/) to GitHub Pages. To turn its ads on
+  or off or change the AdSense client ID, edit [docs/site.json](docs/site.json).
 - **Language badge** reads GitHub's language byte counts and writes `javascript.json` only
   to the `badges` branch. It never commits to `main`. It runs after main-branch pushes, weekly,
   and on manual dispatch. The scheduled run also accounts for GitHub's language-data caching.
 - **Dependabot** checks npm dependencies and pinned GitHub Actions weekly.
 
 GitHub Actions must be enabled, and repository or organization policy must allow
-`contents: write` for the Language badge workflow. CI itself has read-only permissions.
+`contents: write` for the Language badge workflow. In CI, only the job that deploys to GitHub
+Pages has write permissions.
 No personal access token is needed. The JavaScript badge becomes available after the first
 successful language-badge run on `main`.
-This is a command-line tool, so there is no GitHub Pages deployment or UI translation catalog.
+This is a command-line tool, so there is no UI translation catalog.
 
 ## Version and changelog
 
