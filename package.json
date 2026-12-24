@@ -27,7 +27,7 @@
     "url": "https://github.com/doctorlai/health-checks.git"
   },
   "dependencies": {
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "nodemailer": "^10.6.8"
   },
   "devDependencies": {
