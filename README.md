@@ -1,7 +1,7 @@
 # health-checks
 
 [![CI](https://github.com/doctorlai/health-checks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/doctorlai/health-checks/actions/workflows/ci.yml)
-[![Node.js](https://img.shields.io/github/package-json/engines/doctorlai/health-checks?filename=package.json)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fhealth-checks%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&logo=node.js&color=339933)](https://nodejs.org/)
 [![Version](https://img.shields.io/github/package-json/v/doctorlai/health-checks)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Privacy: no telemetry](https://img.shields.io/badge/privacy-no%20telemetry-blue)](PRIVACY.md)
@@ -11,6 +11,9 @@
 [![Tests: Vitest](https://img.shields.io/badge/tests-Vitest-6e9f18?logo=vitest)](https://vitest.dev/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025e8c?logo=dependabot)](.github/dependabot.yml)
+
+<details>
+<summary>Repository activity and languages</summary>
 
 [![Stars](https://img.shields.io/github/stars/doctorlai/health-checks)](https://github.com/doctorlai/health-checks/stargazers)
 [![Forks](https://img.shields.io/github/forks/doctorlai/health-checks)](https://github.com/doctorlai/health-checks/forks)
@@ -23,6 +26,8 @@
 [![Top language](https://img.shields.io/github/languages/top/doctorlai/health-checks)](https://github.com/doctorlai/health-checks)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/doctorlai/health-checks)](https://github.com/doctorlai/health-checks/graphs/commit-activity)
 [![Watchers](https://img.shields.io/github/watchers/doctorlai/health-checks)](https://github.com/doctorlai/health-checks/watchers)
+
+</details>
 
 A lightweight Node.js process that polls HTTP(S) endpoints and sends alerts by email, chat
 webhook (Slack, Discord, Mattermost, Google Chat, or any JSON endpoint), or console.
